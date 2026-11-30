@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.webkit.MimeTypeMap
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.DimenRes
 import androidx.annotation.StringRes
@@ -61,6 +62,15 @@ fun View.hideSoftKeyboard() {
     val inputMethodManager =
         context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
     inputMethodManager.hideSoftInputFromWindow(windowToken, 0)
+}
+
+/**
+ * Android turns selection off for text set before the view is in a window, as list rows do.
+ * Enabling the view again makes it check once more.
+ */
+fun TextView.restoreTextSelection() {
+    isEnabled = false
+    isEnabled = true
 }
 
 fun ImageView.loadSubredditIcon(uri: String?) {

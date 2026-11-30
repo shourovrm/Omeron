@@ -29,6 +29,8 @@ class ClickableMovementMethod(
 
     private var longClicked = false
 
+    private var hadSelection = false
+
     override fun onTouchEvent(widget: TextView, buffer: Spannable, event: MotionEvent): Boolean {
         val action = event.action
 
@@ -55,6 +57,8 @@ class ClickableMovementMethod(
 
                 when (action) {
                     MotionEvent.ACTION_DOWN -> {
+                        // A long press on a link opens its menu instead of selecting text.
+                        widget.cancelLongPress()
                         longClickHandler.postDelayed(
                             ViewConfiguration.getLongPressTimeout().toLong()
                         ) {
@@ -74,20 +78,32 @@ class ClickableMovementMethod(
                 }
 
                 return true
-            } else if (spoilers.isEmpty()) {
+            } else if (spoilers.isNotEmpty()) {
+                // LinkMovementMethod would leave the spoiler selected after the tap.
+                if (action == MotionEvent.ACTION_UP && isTap(event)) {
+                    spoilers[0].onClick(widget)
+                }
+
+                return true
+            } else {
                 when (action) {
                     MotionEvent.ACTION_DOWN -> {
-                        longClickHandler.postDelayed(
-                            ViewConfiguration.getLongPressTimeout().toLong()
-                        ) {
-                            clickListener.onLongClick()
-                            longClicked = true
+                        hadSelection = widget.hasSelection()
+                        // Selectable text handles its own long press.
+                        if (!widget.isTextSelectable) {
+                            longClickHandler.postDelayed(
+                                ViewConfiguration.getLongPressTimeout().toLong()
+                            ) {
+                                clickListener.onLongClick()
+                                longClicked = true
+                            }
                         }
                     }
                     MotionEvent.ACTION_UP -> {
                         longClickHandler.removeCallbacksAndMessages(null)
 
-                        if (!longClicked) {
+                        // A tap on selected text only clears the selection.
+                        if (!longClicked && !hadSelection && isTap(event)) {
                             clickListener.onClick()
                         }
 
@@ -102,5 +118,9 @@ class ClickableMovementMethod(
         }
 
         return super.onTouchEvent(widget, buffer, event)
+    }
+
+    private fun isTap(event: MotionEvent): Boolean {
+        return event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout()
     }
 }

@@ -196,7 +196,16 @@ class PostDetailsFragment : BaseFragment(),
         val concatAdapter = ConcatAdapter(postAdapter, resourceStateAdapter, commentAdapter)
         binding.listComments.apply {
             applyWindowInsets(left = false, top = false, right = false)
-            layoutManager = LinearLayoutManager(requireContext())
+            layoutManager = object : LinearLayoutManager(requireContext()) {
+                // Selectable text takes focus when touched. Returning true keeps the list from
+                // scrolling to the start of that text.
+                override fun onRequestChildFocus(
+                    parent: RecyclerView,
+                    state: RecyclerView.State,
+                    child: View,
+                    focused: View?
+                ): Boolean = true
+            }
             adapter = concatAdapter
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {

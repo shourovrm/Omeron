@@ -366,16 +366,18 @@ class CommentAdapter(
                 true
             }
 
+            binding.commentAuthor.setOnLongClickListener {
+                onCommentLongClick(bindingAdapterPosition)
+                true
+            }
+
             binding.commentBody.apply {
                 setText(comment.body)
                 highlight(findQuery)
+                enableSelection()
                 setOnLinkClickListener(onLinkClickListener)
                 setOnClickListener {
                     onCommentClick(bindingAdapterPosition)
-                }
-                setOnLongClickListener {
-                    onCommentLongClick(bindingAdapterPosition)
-                    true
                 }
             }
         }

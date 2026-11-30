@@ -11,6 +11,7 @@ import android.widget.HorizontalScrollView
 import androidx.annotation.ColorInt
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.core.view.children
+import androidx.core.view.descendants
 import com.google.android.material.color.MaterialColors
 import com.omeron.data.model.Block.*
 import com.omeron.data.model.HtmlBlock
@@ -56,6 +57,11 @@ class RedditView @JvmOverloads constructor(
                 }
             }
         }
+    }
+
+    /** Makes the text shown now selectable. Call it again after each [setText]. */
+    fun enableSelection() {
+        descendants.filterIsInstance<RedditTextView>().forEach { it.enableSelection() }
     }
 
     fun setPreviewText(textBlock: TextBlock) {

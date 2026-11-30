@@ -12,6 +12,7 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import com.omeron.R
 import com.omeron.util.UrlDrawable
+import com.omeron.util.extension.restoreTextSelection
 import kotlin.math.min
 
 class RedditTextView @JvmOverloads constructor(
@@ -21,6 +22,8 @@ class RedditTextView @JvmOverloads constructor(
 ) : AppCompatTextView(context, attrs, defStyleAttr) {
 
     private var scrollEnabled: Boolean = false
+
+    private val selectionColor = highlightColor
 
     // ImageSpan drawables have no view attached; route their invalidations (gif frames) here.
     private val inlineImageCallback = object : Drawable.Callback {
@@ -46,6 +49,21 @@ class RedditTextView @JvmOverloads constructor(
     fun setText(text: CharSequence, enableScroll: Boolean) {
         scrollEnabled = enableScroll
         this.text = text
+    }
+
+    fun enableSelection() {
+        val linkMovementMethod = movementMethod
+        setTextIsSelectable(true)
+        // setTextIsSelectable replaces the movement method that handles taps on links.
+        if (linkMovementMethod != null) {
+            movementMethod = linkMovementMethod
+        }
+        highlightColor = selectionColor
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (isTextSelectable) restoreTextSelection()
     }
 
     override fun setText(text: CharSequence?, type: BufferType?) {

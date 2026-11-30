@@ -17,6 +17,7 @@ import com.omeron.databinding.ItemPostHeaderBinding
 import com.omeron.ui.common.widget.RedditView
 import com.omeron.ui.postlist.PostListAdapter
 import com.omeron.util.extension.load
+import com.omeron.util.extension.restoreTextSelection
 import com.omeron.util.extension.setRatio
 import com.omeron.util.extension.setSaved
 
@@ -81,8 +82,12 @@ class PostAdapter(
         notifyItemChanged(0, payload)
     }
 
+    override fun onViewAttachedToWindow(holder: ViewHolder) {
+        holder.binding.textPostTitle.restoreTextSelection()
+    }
+
     inner class ViewHolder(
-        private val binding: ItemPostHeaderBinding
+        val binding: ItemPostHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(post: PostEntity) {
@@ -241,6 +246,7 @@ class PostAdapter(
                     visibility = View.VISIBLE
                     setText(post.selfRedditText)
                     highlight(findQuery)
+                    enableSelection()
                     setOnLinkClickListener(onLinkClickListener)
                 } else {
                     visibility = View.GONE
