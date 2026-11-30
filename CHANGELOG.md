@@ -1,3 +1,14 @@
+# 0.10.3 - 2026/11/30
+
+### Added
+- Select text on the post page: long-press a word in the title, post or
+  a comment, drag the handles and tap Copy
+- Copy text and link options in the post and comment menus
+
+### Changed
+- Long-press a comment's author, score or time to open its menu;
+  long-pressing the text now selects it
+
 # 0.10.2 - 2026/11/20
 
 ### Changed
