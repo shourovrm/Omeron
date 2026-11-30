@@ -7,16 +7,23 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.omeron.NavigationGraphDirections
+import com.omeron.R
 import com.omeron.data.model.db.PostEntity
 import com.omeron.databinding.FragmentPostMenuBinding
+import com.omeron.util.HtmlParser
+import com.omeron.util.extension.copyToClipboard
 import com.omeron.util.extension.doAndDismiss
+import com.omeron.util.extension.openExpanded
 import com.omeron.util.extension.openExternalLink
 import com.omeron.util.extension.parcelable
 import com.omeron.util.extension.serializable
 import com.omeron.util.extension.shareExternalLink
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class PostMenuFragment : BottomSheetDialogFragment() {
 
@@ -34,6 +41,7 @@ class PostMenuFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        openExpanded()
 
         val type = arguments?.serializable(BUNDLE_KEY_TYPE) ?: MenuType.GENERAL
         binding.type = type
@@ -46,6 +54,8 @@ class PostMenuFragment : BottomSheetDialogFragment() {
     }
 
     private fun initActions(post: PostEntity) {
+        val postUrl = "https://www.reddit.com${post.permalink}"
+
         with(binding) {
             buttonRefresh.setOnClickListener {
                 doAndDismiss { setFragmentResult(REQUEST_KEY_REFRESH, bundleOf()) }
@@ -77,8 +87,17 @@ class PostMenuFragment : BottomSheetDialogFragment() {
             }
 
             buttonSharePost.setOnClickListener {
-                val url = "https://www.reddit.com${post.permalink}"
-                doAndDismiss { shareExternalLink(url, post.title) }
+                doAndDismiss { shareExternalLink(postUrl, post.title) }
+            }
+
+            buttonCopyText.setOnClickListener { copyText(post) }
+
+            buttonCopyLink.setOnClickListener {
+                doAndDismiss { copyToClipboard(R.string.link_clipboard_label, post.url) }
+            }
+
+            buttonCopyPostLink.setOnClickListener {
+                doAndDismiss { copyToClipboard(R.string.link_clipboard_label, postUrl) }
             }
 
             buttonRemoveHistory.setOnClickListener {
@@ -92,6 +111,15 @@ class PostMenuFragment : BottomSheetDialogFragment() {
                     setFragmentResult(REQUEST_KEY_REMOVE_SAVED, bundleOf(BUNDLE_KEY_POST to post))
                 }
             }
+        }
+    }
+
+    // Posts opened from the history carry only the HTML of their body, so it is parsed here.
+    private fun copyText(post: PostEntity) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val body = HtmlParser(Dispatchers.Default).separateHtmlBlocks(post.selfTextHtml)
+            val text = "${post.title}\n\n${body.toPlainText()}".trim()
+            doAndDismiss { copyToClipboard(R.string.text_clipboard_label, text) }
         }
     }
 

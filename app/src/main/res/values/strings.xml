@@ -149,6 +149,11 @@
     <string name="menu_open_link">Open in browser</string>
     <string name="menu_share_link">Share link</string>
     <string name="menu_copy_link">Copy link</string>
+    <string name="menu_copy_text">Copy text</string>
+    <string name="menu_copy_post_link">Copy post link</string>
+    <string name="toast_copied">Copied</string>
+    <string name="comment_no_text">This comment has no text to copy.</string>
+    <string name="text_clipboard_label">Text from Reddit</string>
     <string name="menu_share_post">Share post</string>
     <string name="menu_remove_history">Remove from history</string>
     <string name="menu_remove_saved">Remove from saved</string>

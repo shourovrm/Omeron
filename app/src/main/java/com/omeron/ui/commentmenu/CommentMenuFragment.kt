@@ -4,22 +4,29 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.omeron.NavigationGraphDirections
 import com.omeron.R
 import com.omeron.data.model.Block
 import com.omeron.data.model.Comment
 import com.omeron.databinding.FragmentCommentMenuBinding
+import com.omeron.util.HtmlParser
+import com.omeron.util.extension.copyToClipboard
 import com.omeron.util.extension.doAndDismiss
+import com.omeron.util.extension.openExpanded
 import com.omeron.util.extension.openExternalLink
 import com.omeron.util.extension.parcelable
 import com.omeron.util.extension.serializable
 import com.omeron.util.extension.shareExternalLink
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class CommentMenuFragment : BottomSheetDialogFragment() {
 
@@ -37,6 +44,7 @@ class CommentMenuFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        openExpanded()
 
         val type = arguments?.serializable(BUNDLE_KEY_TYPE) ?: MenuType.DETAILS
         binding.type = type
@@ -94,6 +102,25 @@ class CommentMenuFragment : BottomSheetDialogFragment() {
             buttonShareLink.setOnClickListener {
                 doAndDismiss { shareExternalLink(url) }
             }
+
+            buttonCopyText.setOnClickListener { copyText(comment) }
+
+            buttonCopyLink.setOnClickListener {
+                doAndDismiss { copyToClipboard(R.string.link_clipboard_label, url) }
+            }
+        }
+    }
+
+    // The parsed body does not survive the fragment being recreated, but its HTML does.
+    private fun copyText(comment: Comment.CommentEntity) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val body = HtmlParser(Dispatchers.Default).separateHtmlBlocks(comment.bodyHtml)
+            val text = body.toPlainText()
+            if (text.isEmpty()) {
+                Toast.makeText(requireContext(), R.string.comment_no_text, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            doAndDismiss { copyToClipboard(R.string.text_clipboard_label, text) }
         }
     }
 

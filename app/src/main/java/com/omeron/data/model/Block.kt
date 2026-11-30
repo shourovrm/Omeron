@@ -11,13 +11,23 @@ import com.omeron.ui.common.widget.RedditTextView
 import com.omeron.util.ClickableMovementMethod
 
 sealed class Block {
-    data class TextBlock(val text: CharSequence) : Block()
+    abstract fun toPlainText(): String
+
+    data class TextBlock(val text: CharSequence) : Block() {
+        override fun toPlainText(): String = text.toString()
+    }
 
     class TableBlock : Block() {
         private val rows = mutableListOf<Row>()
 
         fun addRow(row: Row) {
             rows.add(row)
+        }
+
+        override fun toPlainText(): String {
+            return rows.joinToString("\n") { row ->
+                row.columns.joinToString("\t") { it.text }
+            }
         }
 
         fun getTableLayout(

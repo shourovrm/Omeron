@@ -1,5 +1,7 @@
 package com.omeron.util.extension
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
@@ -11,7 +13,9 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.webkit.MimeTypeMap
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.annotation.DimenRes
+import androidx.annotation.StringRes
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
@@ -27,6 +31,9 @@ import androidx.viewpager2.widget.ViewPager2
 import coil.load
 import coil.size.Precision
 import coil.size.Scale
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.omeron.R
 import com.omeron.data.model.Comment
 import com.omeron.data.model.Sorting
@@ -176,6 +183,17 @@ fun Fragment.shareExternalLink(url: String, title: String? = null) {
     startActivity(share)
 }
 
+fun Fragment.copyToClipboard(@StringRes label: Int, text: String) {
+    val clipboard =
+        requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText(getString(label), text))
+
+    // Android 13 and later show their own confirmation.
+    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+        Toast.makeText(requireContext(), R.string.toast_copied, Toast.LENGTH_SHORT).show()
+    }
+}
+
 fun Fragment.getNavOptions(): NavOptions {
     return NavOptions.Builder()
         .setEnterAnim(R.anim.nav_enter_anim)
@@ -183,6 +201,13 @@ fun Fragment.getNavOptions(): NavOptions {
         .setPopEnterAnim(R.anim.nav_enter_anim)
         .setPopExitAnim(R.anim.nav_exit_anim)
         .build()
+}
+
+// A long menu opens at its collapsed height by default, which hides the last buttons.
+fun BottomSheetDialogFragment.openExpanded() {
+    val behavior = (requireDialog() as BottomSheetDialog).behavior
+    behavior.state = BottomSheetBehavior.STATE_EXPANDED
+    behavior.skipCollapsed = true
 }
 
 fun DialogFragment.doAndDismiss(block: () -> Unit) {

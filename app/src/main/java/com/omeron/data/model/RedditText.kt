@@ -25,4 +25,16 @@ class RedditText : Parcelable {
     fun isEmpty(): Boolean {
         return _blocks.isEmpty()
     }
+
+    fun toPlainText(): String {
+        return blocks
+            .joinToString("\n\n") { it.block.toPlainText().trim('\n') }
+            .filterNot { it == INLINE_IMAGE_PLACEHOLDER }
+            .trim()
+    }
+
+    private companion object {
+        // Html.fromHtml puts this character where an inline image is drawn.
+        val INLINE_IMAGE_PLACEHOLDER = Char(0xFFFC)
+    }
 }

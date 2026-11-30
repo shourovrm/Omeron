@@ -1,8 +1,5 @@
 package com.omeron.ui.linkmenu
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +9,7 @@ import androidx.fragment.app.FragmentManager
 import com.omeron.R
 import com.omeron.data.model.MediaType
 import com.omeron.databinding.FragmentLinkMenuBinding
+import com.omeron.util.extension.copyToClipboard
 import com.omeron.util.extension.doAndDismiss
 import com.omeron.util.extension.openExternalLink
 import com.omeron.util.extension.shareExternalLink
@@ -61,19 +59,7 @@ class LinkMenuFragment : BottomSheetDialogFragment() {
             }
 
             buttonCopyLink.setOnClickListener {
-                val clipboard =
-                    activity?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager?
-
-                val clip = ClipData.newPlainText(getString(R.string.link_clipboard_label), link)
-
-                doAndDismiss {
-                    if (clipboard != null) {
-                        clipboard.setPrimaryClip(clip)
-                        // TODO: Warn user link was copied
-                    } else {
-                        // TODO: Warn user link was NOT copied
-                    }
-                }
+                doAndDismiss { copyToClipboard(R.string.link_clipboard_label, link) }
             }
         }
     }

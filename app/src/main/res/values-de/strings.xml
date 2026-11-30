@@ -78,6 +78,11 @@
 
     <string name="menu_share_link">Link teilen</string>
     <string name="menu_copy_link">Link kopieren</string>
+    <string name="menu_copy_text">Text kopieren</string>
+    <string name="menu_copy_post_link">Beitragslink kopieren</string>
+    <string name="toast_copied">Kopiert</string>
+    <string name="comment_no_text">Dieser Kommentar enthält keinen Text zum Kopieren.</string>
+    <string name="text_clipboard_label">Text von Reddit</string>
     <string name="menu_share_post">Beitrag teilen</string>
 
     <string name="post_load_discussion">Komplette Diskussion anzeigen</string>
